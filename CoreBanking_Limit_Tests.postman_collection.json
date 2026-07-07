@@ -1,0 +1,143 @@
+{
+	"info": {
+		"_postman_id": "8f3e5b1a-7c2d-4e9f-8a5b-1234567890ab",
+		"name": "CoreBanking - Limit Control System",
+		"description": "Bộ sưu tập test các tính năng Kiểm soát hạn mức ngày và Chuyển khoản",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Thực hiện chuyển khoản (Thành công)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"senderAccountNumber\": \"123456789\",\n    \"receiverAccountNumber\": \"987654321\",\n    \"amount\": 1000000.00\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/v1/transfers",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"transfers"
+					]
+				},
+				"description": "Thực hiện giao dịch trong hạn mức cho phép."
+			},
+			"response": []
+		},
+		{
+			"name": "2. Thực hiện chuyển khoản (Vượt hạn mức - Lỗi 429)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"senderAccountNumber\": \"123456789\",\n    \"receiverAccountNumber\": \"987654321\",\n    \"amount\": 60000000.00\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/v1/transfers",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"transfers"
+					]
+				},
+				"description": "Thực hiện giao dịch vượt quá 50 triệu (mặc định) để test Global Exception Handler."
+			},
+			"response": []
+		},
+		{
+			"name": "3. Cập nhật tăng hạn mức ngày",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"accountNumber\": \"123456789\",\n    \"newDailyLimit\": 100000000.00\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/v1/accounts/daily-limit",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"accounts",
+						"daily-limit"
+					]
+				},
+				"description": "Nâng hạn mức từ 50tr lên 100tr."
+			},
+			"response": []
+		},
+		{
+			"name": "4. Cập nhật hạn mức (Lỗi - Nhỏ hơn số đã tiêu)",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"accountNumber\": \"123456789\",\n    \"newDailyLimit\": 500000.00\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/v1/accounts/daily-limit",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"accounts",
+						"daily-limit"
+					]
+				},
+				"description": "Test logic bảo vệ: Không cho phép hạ hạn mức xuống thấp hơn tổng tiền đã tiêu trong ngày."
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080",
+			"type": "string"
+		}
+	]
+}
